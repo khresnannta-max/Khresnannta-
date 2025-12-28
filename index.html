@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Catatan Keuangan</title>
+
+<style>
+    body{
+        font-family: Arial;
+        background:#f1f3f5;
+        margin:0;
+        padding:0;
+    }
+
+    .container{
+        width: 500px;
+        margin:40px auto;
+        background:white;
+        padding:25px;
+        border-radius:12px;
+        box-shadow:0 15px 30px rgba(0,0,0,0.1);
+    }
+
+    h2{
+        margin-top:0;
+        text-align:center;
+    }
+
+    .balance{
+        padding:15px;
+        background:#1c7ed6;
+        color:white;
+        border-radius:10px;
+        text-align:center;
+        font-size:20px;
+        margin-bottom:20px;
+    }
+
+    .form input, .form select{
+        width:100%;
+        padding:10px;
+        margin-top:8px;
+        margin-bottom:12px;
+        border-radius:6px;
+        border:1px solid #ddd;
+    }
+
+    .btn{
+        width:100%;
+        padding:10px;
+        border:none;
+        border-radius:6px;
+        background:#2f9e44;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;
+    }
+
+    .btn:hover{
+        background:#2b8a3e;
+    }
+
+    .list{
+        margin-top:20px;
+    }
+
+    .item{
+        display:flex;
+        justify-content:space-between;
+        background:#f8f9fa;
+        padding:10px;
+        border-radius:6px;
+        margin-bottom:8px;
+        border-left:6px solid;
+    }
+
+    .income{ border-color:#2f9e44; }
+    .expense{ border-color:#d63031; }
+
+    .delete{
+        color:red;
+        cursor:pointer;
+        font-weight:bold;
+        margin-left:10px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>Catatan Keuangan</h2>
+
+    <div class="balance">
+        Saldo Saat Ini: <br>
+        <b id="balance">Rp 0</b>
+    </div>
+
+    <div class="form">
+        <input type="text" id="desc" placeholder="Keterangan">
+        <input type="number" id="amount" placeholder="Jumlah (contoh: 50000)">
+        
+        <select id="type">
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+        </select>
+
+        <button class="btn" onclick="addData()">Tambah</button>
+    </div>
+
+    <div class="list" id="list"></div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("finance")) || [];
+
+function formatRupiah(num){
+    return "Rp " + num.toLocaleString("id-ID");
+}
+
+function render(){
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let balance = 0;
+
+    data.forEach((item,index)=>{
+        if(item.type === "income") balance += item.amount;
+        else balance -= item.amount;
+
+        list.innerHTML += `
+            <div class="item ${item.type}">
+                <span>${item.desc}</span>
+                <span>${formatRupiah(item.amount)}
+                <span class="delete" onclick="del(${index})">x</span>
+                </span>
+            </div>`;
+    });
+
+    document.getElementById("balance").innerText = formatRupiah(balance);
+    localStorage.setItem("finance", JSON.stringify(data));
+}
+
+function addData(){
+    const desc = document.getElementById("desc").value;
+    const amount = Number(document.getElementById("amount").value);
+    const type = document.getElementById("type").value;
+
+    if(desc === "" || amount <= 0){
+        alert("Isi data dengan benar");
+        return;
+    }
+
+    data.push({ desc, amount, type });
+    document.getElementById("desc").value = "";
+    document.getElementById("amount").value = "";
+    render();
+}
+
+function del(i){
+    data.splice(i,1);
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
